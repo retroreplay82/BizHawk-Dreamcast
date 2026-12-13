@@ -116,7 +116,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 
 		public ControllerDefinition ControllerDefinition { get; }
 		public int Frame { get; set; }
-		public string SystemId => VSystemID.Raw.Libretro;
+		public virtual string SystemId => VSystemID.Raw.Libretro;
 		public bool DeterministicEmulation => false;
 
 		public void ResetCounters()
@@ -132,7 +132,9 @@ namespace BizHawk.Emulation.Cores.Libretro
 		{
 			if (_openGLContext is not null)
 			{
-				bridge.LibretroBridge_HWContextDestroy(cbHandler);
+				_openGLContext.MakeContextCurrent();
+				using (guard.EnterExit())
+					bridge.LibretroBridge_HWContextDestroy(cbHandler);
 				fboObject?.Dispose();
 				_openGLContext.Dispose();
 				_openGLContext = null;
@@ -145,6 +147,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 			}
 
 			bridge.LibretroBridge_DestroyCallbackHandler(cbHandler);
+			_coreLibrary?.Dispose();
 
 			_blipL?.Dispose();
 			_blipL = null;

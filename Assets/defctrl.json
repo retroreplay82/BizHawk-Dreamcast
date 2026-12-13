@@ -1531,6 +1531,16 @@
 			}
 		},
 		"LibRetro Controls": {
+			"Analog Left X": {
+				"Value": "X1 LeftThumbX Axis",
+				"Mult": 1.0,
+				"Deadzone": 0.1
+			},
+			"Analog Left Y": {
+				"Value": "X1 LeftThumbY Axis",
+				"Mult": 1.0,
+				"Deadzone": 0.1
+			},
 			"Pointer X": {
 				"Value": "WMouse X",
 				"Mult": 1.0,

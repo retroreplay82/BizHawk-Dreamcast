@@ -99,17 +99,22 @@ namespace BizHawk.Bizware.Graphics
 			GL.BindFramebuffer(FramebufferTarget.Framebuffer, FBO);
 		}
 
-		public void Read(Span<int> dest)
+		public void Read(Span<int> dest) => Read(dest, Width, Height);
+
+		public void Read(Span<int> dest, int width, int height)
 		{
+			if (width <= 0 || height <= 0 || width > Width || height > Height)
+				throw new ArgumentOutOfRangeException(nameof(width), $"Invalid framebuffer read size {width}x{height}.");
+
 			Bind();
-			GL.ReadPixels(0, 0, (uint)Width, (uint)Height, PixelFormat.Bgra, PixelType.UnsignedByte, dest);
+			GL.ReadPixels(0, 0, (uint)width, (uint)height, PixelFormat.Bgra, PixelType.UnsignedByte, dest);
 
 			// flip the image vertically
-			Span<int> tempRow = stackalloc int[Width];
-			for (int i = 0; i < Height / 2; i++)
+			Span<int> tempRow = stackalloc int[width];
+			for (int i = 0; i < height / 2; i++)
 			{
-				var row1 = dest.Slice(i * Width, Width);
-				var row2 = dest.Slice((Height - i - 1) * Width, Width);
+				var row1 = dest.Slice(i * width, width);
+				var row2 = dest.Slice((height - i - 1) * width, width);
 				row1.CopyTo(tempRow);
 				row2.CopyTo(row1);
 				tempRow.CopyTo(row2);

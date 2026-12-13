@@ -156,6 +156,12 @@ namespace BizHawk.Emulation.DiscSystem
 			if (DetectTurboCD())
 				return DiscType.TurboCD;
 
+			// Dreamcast boot data can start after an audio track or in the high-density session.
+			if (_disc.Sessions.Skip(1).Any(session => session.Tracks
+				.Skip(1).Take(session.InformationTrackCount)
+				.Any(track => track.IsData && StringAt("SEGA SEGAKATANA", 0, track.LBA))))
+				return DiscType.Dreamcast;
+
 			//check track 1's data type. if it's an audio track, further data-track testing is useless
 			//furthermore, it's probably senseless (no binary data there to read)
 			if (!_disc.TOC.TOCItems[1].IsData)

@@ -48,3 +48,6 @@ UpgradeLog.htm
 /packages
 
 launchSettings.json
+/.local-dotnet/
+/.local-dotnet-home/
+/.local-nuget/

@@ -6,6 +6,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 	{
 		private int[] _vidBuffer;
 		private int _vidWidth, _vidHeight;
+		protected virtual bool ReadHardwareFrames => false;
 
 		private void InitVideoBuffer(int width, int height, int maxSize)
 		{
@@ -17,7 +18,14 @@ namespace BizHawk.Emulation.Cores.Libretro
 
 		private void UpdateVideoBuffer()
 		{
-			bridge.LibretroBridge_GetVideo(cbHandler, out _vidWidth, out _vidHeight, _vidBuffer);
+			bridge.LibretroBridge_GetVideo(cbHandler, out var width, out var height, _vidBuffer);
+			if (width <= 0 || height <= 0)
+				return;
+
+			_vidWidth = width;
+			_vidHeight = height;
+			if (ReadHardwareFrames && fboObject is not null)
+				fboObject.Read(_vidBuffer.AsSpan(), width, height);
 		}
 
 		public int BackgroundColor => 0;

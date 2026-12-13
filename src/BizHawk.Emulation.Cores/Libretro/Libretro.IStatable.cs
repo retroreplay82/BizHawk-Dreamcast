@@ -1,5 +1,6 @@
 using System.IO;
 
+using BizHawk.Bizware.Graphics;
 using BizHawk.Emulation.Common;
 
 namespace BizHawk.Emulation.Cores.Libretro
@@ -8,6 +9,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 	public partial class LibretroHost : IStatable
 	{
 		private byte[] _stateBuf = [ ];
+		protected virtual bool AllowsVariableStateSize => false;
 
 		public bool AvoidRewind => false;
 
@@ -16,10 +18,20 @@ namespace BizHawk.Emulation.Cores.Libretro
 			var len = checked((int)api.retro_serialize_size());
 			if (len > _stateBuf.Length)
 			{
-				throw new Exception("Core attempted to grow state size. This is not allowed per the libretro API.");
+				if (!AllowsVariableStateSize)
+				{
+					throw new InvalidOperationException("Core attempted to grow state size. This is not allowed per the libretro API.");
+				}
+
+				Array.Resize(ref _stateBuf, len);
 			}
 
-			api.retro_serialize(_stateBuf, len);
+			using (new SavedOpenGLContext())
+			{
+				_openGLContext?.MakeContextCurrent();
+				if (!api.retro_serialize(_stateBuf, len))
+					throw new InvalidOperationException("The Libretro core could not save its state.");
+			}
 			writer.Write(len);
 			writer.Write(_stateBuf, 0, len);
 
@@ -32,13 +44,31 @@ namespace BizHawk.Emulation.Cores.Libretro
 		public void LoadStateBinary(BinaryReader reader)
 		{
 			var len = reader.ReadInt32();
+			if (len < 0 || (AllowsVariableStateSize && len > 256 * 1024 * 1024))
+				throw new InvalidDataException("Invalid Libretro state size.");
+
 			if (len > _stateBuf.Length)
 			{
-				throw new Exception("State buffer size exceeded the core's maximum state size!");
+				if (!AllowsVariableStateSize)
+					throw new InvalidDataException("State buffer size exceeded the core's maximum state size.");
+
+				Array.Resize(ref _stateBuf, len);
 			}
 
-			_ = reader.Read(_stateBuf, 0, len);
-			api.retro_unserialize(_stateBuf, len);
+			var read = 0;
+			while (read < len)
+			{
+				var count = reader.Read(_stateBuf, read, len - read);
+				if (count == 0) throw new EndOfStreamException("Incomplete Libretro state.");
+				read += count;
+			}
+
+			using (new SavedOpenGLContext())
+			{
+				_openGLContext?.MakeContextCurrent();
+				if (!api.retro_unserialize(_stateBuf, len))
+					throw new InvalidDataException("The Libretro core could not restore this state.");
+			}
 
 			// host variables
 			Frame = reader.ReadInt32();

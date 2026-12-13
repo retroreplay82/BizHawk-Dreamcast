@@ -28,6 +28,7 @@ namespace BizHawk.Emulation.Common
 			// DEBUG
 			[VSystemID.Raw.Doom] = "Doom",
 			[VSystemID.Raw.DOS] = "DOS",
+			[VSystemID.Raw.Dreamcast] = "Dreamcast",
 			[VSystemID.Raw.GBL] = "Game Boy Link",
 			[VSystemID.Raw.GB] = "GB",
 			[VSystemID.Raw.SGB] = "SGB",

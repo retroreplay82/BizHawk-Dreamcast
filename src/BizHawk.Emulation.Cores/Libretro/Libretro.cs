@@ -27,6 +27,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 		}
 
 		private readonly LibretroApi api;
+		private readonly DynamicLibraryImportResolver _coreLibrary;
 		private readonly BridgeGuard guard;
 		private readonly IntPtr cbHandler;
 
@@ -83,6 +84,9 @@ namespace BizHawk.Emulation.Cores.Libretro
 		private LibretroBridge.GetCurrentFramebufferFunc _getCurrentFramebuffer;
 		private LibretroBridge.InitializeHardwareContextFunc _initializeHardwareContext;
 
+		protected virtual int JoypadPortCount => 0;
+		protected virtual bool UnloadLibraryOnDispose => false;
+
 		public LibretroHost(CoreComm comm, string corePath, bool analysis = false)
 			: this(
 				comm,
@@ -114,8 +118,8 @@ namespace BizHawk.Emulation.Cores.Libretro
 				}
 
 				guard = new BridgeGuard(cbHandler);
-				api = BizInvoker.GetInvoker<LibretroApi>(
-					new DynamicLibraryImportResolver(corePath, hasLimitedLifetime: false), guard, CallingConventionAdapters.Native);
+				_coreLibrary = new DynamicLibraryImportResolver(corePath, hasLimitedLifetime: UnloadLibraryOnDispose);
+				api = BizInvoker.GetInvoker<LibretroApi>(_coreLibrary, guard, CallingConventionAdapters.Native);
 
 				_serviceProvider = new(this);
 
@@ -248,6 +252,10 @@ namespace BizHawk.Emulation.Cores.Libretro
 			api.retro_set_audio_sample_batch(cb_procs.retro_audio_sample_batch_proc);
 			api.retro_set_input_poll(cb_procs.retro_input_poll_proc);
 			api.retro_set_input_state(cb_procs.retro_input_state_proc);
+			for (uint port = 0; port < JoypadPortCount; port++)
+			{
+				api.retro_set_controller_port_device(port, (uint) LibretroApi.RETRO_DEVICE.JOYPAD);
+			}
 
 			// this stuff can only happen after the game is loaded
 
@@ -256,8 +264,11 @@ namespace BizHawk.Emulation.Cores.Libretro
 				fboObject = new OpenGLFBOWithTexture((int) av_info.geometry.max_width, (int) av_info.geometry.max_height, _depth);
 				using (guard.EnterExit())
 					bridge.LibretroBridge_HWContextReset(cbHandler);
-				var videoProvider = new Libretro_IGLTextureProvider(this);
-				_serviceProvider.Register<IVideoProvider>(videoProvider);
+				if (!ReadHardwareFrames)
+				{
+					var videoProvider = new Libretro_IGLTextureProvider(this);
+					_serviceProvider.Register<IVideoProvider>(videoProvider);
+				}
 			}
 
 			// allocate a video buffer which will definitely be large enough (if it isn't, that's the core's fault)

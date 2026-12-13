@@ -34,6 +34,7 @@ namespace BizHawk.Client.Common
 			[VSystemID.Raw.Coleco] = "Coleco",
 			[VSystemID.Raw.Doom] = "Doom",
 			[VSystemID.Raw.DOS] = "DOS",
+			[VSystemID.Raw.Dreamcast] = "Dreamcast",
 			[VSystemID.Raw.GBA] = "GBA",
 			[VSystemID.Raw.GBL] = "Gameboy Link",
 			[VSystemID.Raw.GEN] = "Genesis",
@@ -285,6 +286,7 @@ namespace BizHawk.Client.Common
 			CommonEntriesFor(VSystemID.Raw.PSX, basePath: Path.Combine(".", "PSX")),
 
 			CommonEntriesFor(VSystemID.Raw.SAT, basePath: Path.Combine(".", "Saturn")),
+			CommonEntriesFor(VSystemID.Raw.Dreamcast, basePath: Path.Combine(".", "Dreamcast"), omitSaveRAM: true),
 
 			CommonEntriesFor(VSystemID.Raw.Satellaview, basePath: Path.Combine(".", "Satellaview")),
 

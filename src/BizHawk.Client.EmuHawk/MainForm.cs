@@ -2012,14 +2012,20 @@ namespace BizHawk.Client.EmuHawk
 			GenericCoreSubMenu.Text = sysID;
 			GenericCoreSubMenu.DropDownItems.Clear();
 
-			var settingsMenuItem = new ToolStripMenuItem { Text = "&Settings" };
-			settingsMenuItem.Click += GenericCoreSettingsMenuItem_Click;
-			GenericCoreSubMenu.DropDownItems.Add(settingsMenuItem);
+			var settings = GetSettingsAdapterForLoadedCoreUntyped();
+			if (settings.HasSettings || settings.HasSyncSettings)
+			{
+				var settingsMenuItem = new ToolStripMenuItem { Text = "&Settings" };
+				settingsMenuItem.Click += GenericCoreSettingsMenuItem_Click;
+				GenericCoreSubMenu.DropDownItems.Add(settingsMenuItem);
+			}
 
 			var specializedTools = SpecializedTools.Where(Tools.IsAvailable).OrderBy(static t => t.Name).ToList();
+			GenericCoreSubMenu.Visible = GenericCoreSubMenu.DropDownItems.Count > 0 || specializedTools.Count > 0;
 			if (specializedTools.Count is 0) return;
 
-			GenericCoreSubMenu.DropDownItems.Add(new ToolStripSeparator());
+			if (GenericCoreSubMenu.DropDownItems.Count > 0)
+				GenericCoreSubMenu.DropDownItems.Add(new ToolStripSeparator());
 			foreach (var toolType in specializedTools)
 			{
 				var (icon, name) = Tools.GetIconAndNameFor(toolType);
@@ -3618,7 +3624,8 @@ namespace BizHawk.Client.EmuHawk
 				else if (forcedCoreName is not null)
 				{
 					var availCores = CoreInventory.Instance.AllCores.GetValueOrDefault(MovieSession.QueuedSysID, [ ]);
-					if (!availCores.Exists(core => core.Name == forcedCoreName))
+					if (!RomLoader.IsPathLoadedCore(MovieSession.QueuedSysID, forcedCoreName)
+						&& !availCores.Exists(core => core.Name == forcedCoreName))
 					{
 						const string FMT_STR_NO_SUCH_CORE = "This movie is for the \"{0}\" core,"
 							+ " but that's not a valid {1} core. (Was the movie made in this version of EmuHawk?)"

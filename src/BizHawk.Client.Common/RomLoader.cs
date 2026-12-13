@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Security.Cryptography;
 
 using BizHawk.Common;
+using BizHawk.Common.BufferExtensions;
 using BizHawk.Common.IOExtensions;
 using BizHawk.Common.StringExtensions;
 using BizHawk.Emulation.Common;
@@ -292,7 +294,7 @@ namespace BizHawk.Client.Common
 					NoCoreForSystem(VSystemID.Raw.PhillipsCDi);
 					break;
 				case DiscType.Dreamcast:
-					NoCoreForSystem(VSystemID.Raw.Dreamcast);
+					game.System = VSystemID.Raw.Dreamcast;
 					break;
 				case DiscType.GameCube:
 					NoCoreForSystem(VSystemID.Raw.GameCube);
@@ -331,7 +333,26 @@ namespace BizHawk.Client.Common
 
 		private bool LoadDisc(string path, CoreComm nextComm, HawkFile file, string ext, string forcedCoreName, out IEmulator nextEmulator, out GameInfo game)
 		{
-			var disc = InstantiateDiscFor(path);
+			Disc disc;
+			try
+			{
+				disc = InstantiateDiscFor(path);
+			}
+			catch (CDI_Format.CDIParseException) when (ext == ".cdi" && HasDreamcastBootHeader(path))
+			{
+				// Flycast also supports DiscJuggler revisions the BizHawk parser cannot mount.
+				using var sha1 = SHA1.Create();
+				using var image = File.OpenRead(path);
+				game = new GameInfo
+				{
+					Name = Path.GetFileNameWithoutExtension(file.Name),
+					System = VSystemID.Raw.Dreamcast,
+					Hash = sha1.ComputeHash(image).BytesToHexString(),
+				};
+				nextEmulator = OpenDreamcastDisc(nextComm, path, forcedCoreName);
+				return true;
+			}
+
 			if (disc == null)
 			{
 				game = null;
@@ -340,6 +361,12 @@ namespace BizHawk.Client.Common
 			}
 
 			game = MakeGameFromDisc(disc, ext, Path.GetFileNameWithoutExtension(file.Name));
+			if (game.System == VSystemID.Raw.Dreamcast && ext is ".chd" or ".cdi" or ".cue")
+			{
+				disc.Dispose();
+				nextEmulator = OpenDreamcastDisc(nextComm, path, forcedCoreName);
+				return true;
+			}
 
 			var cip = new CoreInventoryParameters(this)
 			{
@@ -357,6 +384,39 @@ namespace BizHawk.Client.Common
 			};
 			nextEmulator = MakeCoreFromCoreInventory(cip, forcedCoreName);
 			return true;
+		}
+
+		private IEmulator OpenDreamcastDisc(CoreComm comm, string path, string forcedCoreName)
+		{
+			if (forcedCoreName is not null && forcedCoreName != Flycast.CoreName)
+			{
+				throw new NoAvailableCoreException(VSystemID.Raw.Dreamcast);
+			}
+
+			return Flycast.OpenDisc(comm, _config.PathEntries.AbsolutePathForType(VSystemID.Raw.Libretro, "Cores"), path);
+		}
+
+		public static bool IsPathLoadedCore(string systemId, string coreName)
+			=> systemId == VSystemID.Raw.Dreamcast && coreName == Flycast.CoreName;
+
+		private static bool HasDreamcastBootHeader(string path)
+		{
+			var signature = "SEGA SEGAKATANA SEGA ENTERPRISES"u8;
+			using var image = File.OpenRead(path);
+			var buffer = new byte[64 * 1024];
+			var overlap = 0;
+			int read;
+			while ((read = image.Read(buffer, overlap, buffer.Length - overlap)) > 0)
+			{
+				var chunk = buffer.AsSpan(0, overlap + read);
+				if (chunk.IndexOf(signature) >= 0)
+					return true;
+
+				overlap = Math.Min(signature.Length - 1, chunk.Length);
+				chunk.Slice(chunk.Length - overlap).CopyTo(buffer);
+			}
+
+			return false;
 		}
 
 		private void LoadM3U(string path, CoreComm nextComm, HawkFile file, string forcedCoreName, out IEmulator nextEmulator, out GameInfo game)
@@ -908,8 +968,23 @@ namespace BizHawk.Client.Common
 
 					// not libretro: do extension checking
 					var ext = file.Extension;
+					if (file.IsArchive && (ext == ".gdi" || Disc.IsValidExtension(ext)))
+					{
+						DoLoadErrorCallback("Extract the entire disc archive, then open the extracted disc image with its track files alongside it.", null, LoadErrorType.DiscError);
+						return false;
+					}
+
 					switch (ext)
 					{
+					case ".gdi":
+						game = new GameInfo
+						{
+							Name = Path.GetFileNameWithoutExtension(file.Name),
+							System = VSystemID.Raw.Dreamcast,
+							Hash = SHA1Checksum.ComputeDigestHex(file.ReadAllBytes()),
+						};
+						nextEmulator = OpenDreamcastDisc(nextComm, path, forcedCoreName);
+						break;
 						case ".m3u":
 							LoadM3U(path, nextComm, file, forcedCoreName, out nextEmulator, out game);
 							break;
@@ -938,8 +1013,6 @@ namespace BizHawk.Client.Common
 						default:
 							if (Disc.IsValidExtension(ext))
 							{
-								if (file.IsArchive)
-									throw new InvalidOperationException("Can't load CD files from archives!");
 								if (!LoadDisc(path, nextComm, file, ext, forcedCoreName, out nextEmulator, out game))
 									return false;
 							}
@@ -1140,6 +1213,7 @@ namespace BizHawk.Client.Common
 			combinedEntryDesc: "Everything",
 			FilesystemFilter.Archives,
 			new FilesystemFilter("Disc Images", FilesystemFilter.DiscExtensions),
+			new FilesystemFilter("Dreamcast Disc Images", new[] { "gdi", "chd", "cdi", "cue" }),
 			new FilesystemFilter("Rom Bundles", new[] { "xml" }),
 			new FilesystemFilter(/*VSystemID.Raw.N3DS*/"Nintendo 3DS", RomFileExtensions.N3DS),
 			new FilesystemFilter(/*VSystemID.Raw.A26*/"Atari 2600", RomFileExtensions.A26, devBuildExtraExts: new[] { "bin" }, addArchiveExts: true),
