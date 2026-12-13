@@ -1,6 +1,12 @@
-# BizHawk
+# BizHawk Dreamcast
 
-Retro Replay maintains the Dreamcast preview of BizHawk. See the [Retro Replay project hub](https://retro-replay.com/bizhawk-dreamcast/), the [launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/), and the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast) for the fork source and setup guide.
+**Build 001 adds Sega Dreamcast support to BizHawk through Flycast.** Retro Replay maintains the Windows x64 preview. The implementation is on the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast).
+
+[Download Build 001](https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview/BizHawk-Dreamcast-Build-001-windows-x64.zip) · [Retro Replay project hub](https://retro-replay.com/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+
+![Dreamcast gameplay running in BizHawk Dreamcast](https://raw.githubusercontent.com/retroreplay82/BizHawk-Dreamcast/dreamcast/docs/dreamcast-preview.webp)
+
+We tested disc loading, analog controls, save states, and movie recording and replay. Long-run replay and TAStudio still need testing.
 
 An emulation project.
 
