@@ -1,0 +1,75 @@
+name: Publish BizHawk Dreamcast Build 002
+on:
+  push:
+    branches: [codex/publish-build-002]
+    paths: [.github/workflows/publish-build-002.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: retroreplay82/BizHawk-Dreamcast
+      TRANSFER: https://retro-replay.com/wp-content/uploads/sites/7/rr-build002-transfer-c83e2b2963a84acf9c59b6ae0da2faa1
+    steps:
+      - name: Transfer verified Windows and source packages
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import file_digest
+          import os
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from zipfile import ZipFile
+
+          size = 8 * 1024 * 1024
+          assets = [["BizHawk-Dreamcast-Build-002-windows-x64.zip",112611947,"88423f1ba54bc27c5b9122b81e2074ef3155f6653cb66fcd79f88544ce7a2694"],["Flycast-3ca6089-corresponding-source.zip",57901326,"7977fc45cff2d8483994f6a29a9ab7abc4523d0c9d186e9e21a77dd0e4671210"],["BizHawk-Dreamcast-Build-002-SHA256.txt",217,"156266fe4247953b6896c6f92f0ff68c57c51fdb30594a69f23ee41cfbfaee69"]]
+
+          def fetch(request, start, end, total):
+              for attempt in range(3):
+                  try:
+                      with urlopen(request, timeout=25) as response:
+                          expected = f"bytes {start}-{end}/{total}"
+                          if response.status != 206 or response.headers.get("Content-Range") != expected:
+                              raise ValueError(f"Unexpected byte range for {request.full_url}")
+                          chunk = response.read()
+                      if len(chunk) != end - start + 1:
+                          raise ValueError("Incomplete byte range")
+                      return chunk
+                  except (OSError, ValueError):
+                      if attempt == 2:
+                          raise
+
+          for name, total, digest in assets:
+              url = os.environ["TRANSFER"] + "/" + name
+              def chunk(start):
+                  end = min(start + size, total) - 1
+                  request = Request(url, headers={"Range": f"bytes={start}-{end}", "User-Agent": "Retro Replay GitHub release"})
+                  return fetch(request, start, end, total)
+              with ThreadPoolExecutor(max_workers=4) as workers, Path(name).open("wb") as package:
+                  for part in workers.map(chunk, range(0, total, size)):
+                      package.write(part)
+              with Path(name).open("rb") as package:
+                  assert file_digest(package, "sha256").hexdigest() == digest, name
+              if name.endswith(".zip"):
+                  with ZipFile(name) as package:
+                      assert package.testzip() is None, name
+              print("Verified release asset:", name, flush=True)
+          PY
+      - name: Publish Build 002 on GitHub Releases
+        shell: bash
+        run: |
+          cat > release.md <<'EOF'
+          Build 002 bundles the tested Windows x64 Flycast Libretro core. Extract the Windows ZIP, open EmuHawk, and load a Dreamcast disc image. No separate core download is required. No Sega Dreamcast BIOS files or games are included.
+
+          Flycast revision: [3ca6089](https://github.com/flyinghead/flycast/commit/3ca60892cc2d852cec41a49f9398ec0cf22ed15b). The Windows package includes the Flycast GPLv2 license and notices. Download the matching Flycast source and SHA-256 checksums from Assets below.
+
+          [Setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/build-002/README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Forum discussion](https://retro-replay.com/community/site-news/emulation-blog-i-brought-dreamcast-longplays-to-bizhawk/)
+          EOF
+          gh release create build-002 \
+            'BizHawk-Dreamcast-Build-002-windows-x64.zip' 'Flycast-3ca6089-corresponding-source.zip' 'BizHawk-Dreamcast-Build-002-SHA256.txt' \
+            --target 'b662c0af7245fbf6280a880e383dfaa1f05bd0d6' --title 'BizHawk Dreamcast Build 002' \
+            --notes-file release.md --prerelease
