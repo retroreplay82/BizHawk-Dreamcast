@@ -8,31 +8,67 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 6
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: retroreplay82/BizHawk-Dreamcast
+      BASE: https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview
+      ZIP: BizHawk-Dreamcast-Build-001-windows-x64.zip
+      CHECKSUM: BizHawk-Dreamcast-Build-001-SHA256.txt
+      PATCH: BizHawk-Dreamcast-Build-001-source.patch
     steps:
-      - name: Verify package and publish the release
+      - name: Fetch and verify release assets
         shell: bash
         run: |
-          base=https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview
-          zip=BizHawk-Dreamcast-Build-001-windows-x64.zip
-          checksum=BizHawk-Dreamcast-Build-001-SHA256.txt
-          patch=BizHawk-Dreamcast-Build-001-source.patch
-          for asset in "$zip" "$checksum" "$patch"; do
-            curl --fail --silent --show-error --location --retry 3 --output "$asset" "$base/$asset"
+          for asset in "$CHECKSUM" "$PATCH"; do
+            curl -fSsL --connect-timeout 10 --max-time 35 --retry 2 --output "$asset" "$BASE/$asset"
           done
-          printf '%s  %s\n' c03e62754c38d6d05fb095b0019f3f6e89f9cd1f310dfdbd3ddd027abd27ae28 "$zip" | sha256sum --check --strict
-          sha256sum --check --strict "$checksum"
-          unzip -tq "$zip"
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import os
+
+          total = 106123867
+          size = 8 * 1024 * 1024
+          url = os.environ["BASE"] + "/" + os.environ["ZIP"]
+
+          def fetch(start):
+              end = min(start + size, total) - 1
+              request = Request(url, headers={"Range": f"bytes={start}-{end}", "User-Agent": "Retro Replay GitHub release"})
+              for attempt in range(3):
+                  try:
+                      with urlopen(request, timeout=25) as response:
+                          if response.status != 206 or response.headers.get("Content-Range") != f"bytes {start}-{end}/{total}":
+                              raise ValueError("Unexpected byte range")
+                          chunk = response.read()
+                      if len(chunk) != end - start + 1:
+                          raise ValueError("Incomplete byte range")
+                      print(f"Verified transfer of bytes {start}-{end}", flush=True)
+                      return chunk
+                  except (OSError, ValueError):
+                      if attempt == 2:
+                          raise
+          with ThreadPoolExecutor(max_workers=4) as workers, Path(os.environ["ZIP"]).open("wb") as package:
+              for chunk in workers.map(fetch, range(0, total, size)):
+                  package.write(chunk)
+          PY
+          printf '%s  %s\n' c03e62754c38d6d05fb095b0019f3f6e89f9cd1f310dfdbd3ddd027abd27ae28 "$ZIP" | sha256sum --check --strict
+          sha256sum --check --strict "$CHECKSUM"
+          unzip -tq "$ZIP"
+      - name: Upload verified Windows build to GitHub Releases
+        shell: bash
+        run: |
+          if gh release view build-001 --json assets --jq '.assets[] | select(.name=="BizHawk-Dreamcast-Build-001-windows-x64.zip") | .name' | grep -Fx "$ZIP"; then
+            exit 0
+          fi
           cat > release.md <<'EOF'
           Build 001 adds Sega Dreamcast support through Flycast to this BizHawk fork. Download the Windows x64 ZIP from Assets below.
 
           The Flycast Libretro core is installed separately. See the [setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) for details.
 
-          [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+          [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/) · [Forum discussion](https://retro-replay.com/community/site-news/emulation-blog-i-brought-dreamcast-longplays-to-bizhawk/)
           EOF
-          gh release create build-001 "$zip" "$checksum" "$patch" \
+          gh release create build-001 "$ZIP" "$CHECKSUM" "$PATCH" \
             --target f18578b8c5090c0a82c8ae1ad6d0e2135eff4a7a \
             --title 'BizHawk Dreamcast Build 001' --notes-file release.md --prerelease
