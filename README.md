@@ -1,12 +1,16 @@
 # BizHawk Dreamcast
 
-**Build 001 adds Sega Dreamcast support to BizHawk through Flycast.** Retro Replay maintains the Windows x64 preview. The implementation is on the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast).
+**Build 001 adds Sega Dreamcast support to BizHawk through Flycast.** The Windows x64 preview brings Dreamcast gameplay and longplay recording to EmuHawk. The implementation is on the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast).
 
-[Download Build 001](https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview/BizHawk-Dreamcast-Build-001-windows-x64.zip) · [Retro Replay project hub](https://retro-replay.com/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+[Download Build 001 for Windows x64](https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview/BizHawk-Dreamcast-Build-001-windows-x64.zip) · [Setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
 
-![Dreamcast gameplay running in BizHawk Dreamcast](https://raw.githubusercontent.com/retroreplay82/BizHawk-Dreamcast/dreamcast/docs/dreamcast-preview.webp)
+![Sonic Adventure 2 gameplay in BizHawk Dreamcast](https://raw.githubusercontent.com/retroreplay82/BizHawk-Dreamcast/dreamcast/docs/dreamcast-preview.webp)
 
-We tested disc loading, analog controls, save states, and movie recording and replay. Long-run replay and TAStudio still need testing.
+Disc loading, analog controls, save states, and input movie recording and replay have been tested. Long-run replay and TAStudio still need testing.
+
+## Help carry the Dreamcast port forward
+
+I’d love to hear from anyone who wants to work on the Flycast implementation, adopt the fork, or take over maintenance. It would be great to see Dreamcast support make its way into upstream BizHawk. Share ideas, test results, and questions in the [BizHawk Dreamcast discussion on the Retro Replay forums](https://retro-replay.com/community/site-news/emulation-blog-i-brought-dreamcast-longplays-to-bizhawk/).
 
 An emulation project.
 
