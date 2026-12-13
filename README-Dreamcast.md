@@ -1,4 +1,4 @@
-# BizHawk Dreamcast
+# BizHawk Dreamcast Build 001
 
 This experimental BizHawk fork loads Dreamcast discs through Flycast's Libretro core. It preserves the familiar EmuHawk workflow for input movies, save states, and video capture.
 
@@ -6,7 +6,7 @@ Retro Replay maintains the fork. Visit the [project hub](https://retro-replay.co
 
 ## Run on Windows
 
-1. Download and extract the [Windows x64 preview](https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview/BizHawk-Dreamcast-preview-windows-x64.zip). Install the [BizHawk prerequisites](https://github.com/TASEmulators/BizHawk-Prereqs/releases) if needed.
+1. Download and extract [Build 001 for Windows x64](https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview/BizHawk-Dreamcast-Build-001-windows-x64.zip). Install the [BizHawk prerequisites](https://github.com/TASEmulators/BizHawk-Prereqs/releases) if needed.
 2. Download the [Windows x64 Flycast Libretro core](https://buildbot.libretro.com/nightly/windows/x86_64/latest/flycast_libretro.dll.zip). Extract `flycast_libretro.dll` into `Libretro/Cores` beside the emulator's other folders.
 3. Open `EmuHawk.exe` and choose **File > Open ROM**. Select a Dreamcast GDI, CUE, CDI, or CHD. Keep all track files beside the GDI or CUE.
 4. Configure controls under **Config > Controllers**. On the default keyboard layout, Enter is Dreamcast Start, Z is Dreamcast A, and the arrow keys are the D-pad.
