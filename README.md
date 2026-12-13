@@ -2,7 +2,7 @@
 
 **Build 001 adds Sega Dreamcast support to BizHawk through Flycast.** The Windows x64 preview brings Dreamcast gameplay and longplay recording to EmuHawk. The implementation is on the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast).
 
-[Download Build 001 for Windows x64](https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview/BizHawk-Dreamcast-Build-001-windows-x64.zip) · [Setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+[Download Build 001 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases) · [Setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
 
 ![Sonic Adventure 2 gameplay in BizHawk Dreamcast](https://raw.githubusercontent.com/retroreplay82/BizHawk-Dreamcast/dreamcast/docs/dreamcast-preview.webp)
 
