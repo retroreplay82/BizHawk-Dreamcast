@@ -1,5 +1,7 @@
 # BizHawk
 
+Retro Replay maintains the Dreamcast preview of BizHawk. See the [Retro Replay project hub](https://retro-replay.com/bizhawk-dreamcast/), the [launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/), and the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast) for the fork source and setup guide.
+
 An emulation project.
 
 EmuHawk is a multi-system emulator written in C#. As well as quality-of-life features for casual players, it also has recording/playback and debugging tools, making it the first choice for TASers (Tool-Assisted Speedrunners). More info [below](#features-and-systems).
