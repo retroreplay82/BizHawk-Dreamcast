@@ -1,0 +1,38 @@
+name: Publish BizHawk Dreamcast Build 001
+on:
+  push:
+    branches: [codex/publish-build-001]
+    paths: [.github/workflows/publish-build-001.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: retroreplay82/BizHawk-Dreamcast
+    steps:
+      - name: Verify package and publish the release
+        shell: bash
+        run: |
+          base=https://retro-replay.com/wp-content/uploads/sites/7/bizhawk-dreamcast-preview
+          zip=BizHawk-Dreamcast-Build-001-windows-x64.zip
+          checksum=BizHawk-Dreamcast-Build-001-SHA256.txt
+          patch=BizHawk-Dreamcast-Build-001-source.patch
+          for asset in "$zip" "$checksum" "$patch"; do
+            curl --fail --silent --show-error --location --retry 3 --output "$asset" "$base/$asset"
+          done
+          printf '%s  %s\n' c03e62754c38d6d05fb095b0019f3f6e89f9cd1f310dfdbd3ddd027abd27ae28 "$zip" | sha256sum --check --strict
+          sha256sum --check --strict "$checksum"
+          unzip -tq "$zip"
+          cat > release.md <<'EOF'
+          Build 001 adds Sega Dreamcast support through Flycast to this BizHawk fork. Download the Windows x64 ZIP from Assets below.
+
+          The Flycast Libretro core is installed separately. See the [setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) for details.
+
+          [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+          EOF
+          gh release create build-001 "$zip" "$checksum" "$patch" \
+            --target f18578b8c5090c0a82c8ae1ad6d0e2135eff4a7a \
+            --title 'BizHawk Dreamcast Build 001' --notes-file release.md --prerelease
