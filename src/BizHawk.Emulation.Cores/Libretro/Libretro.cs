@@ -96,6 +96,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 		private LibretroBridge.InitializeHardwareContextFunc _initializeHardwareContext;
 
 		protected virtual int JoypadPortCount => 0;
+		protected virtual int ControllerPortCount => JoypadPortCount;
 		protected virtual bool UnloadLibraryOnDispose => false;
 
 		public LibretroHost(CoreComm comm, string corePath, bool analysis = false)
@@ -302,9 +303,10 @@ namespace BizHawk.Emulation.Cores.Libretro
 			api.retro_set_audio_sample_batch(cb_procs.retro_audio_sample_batch_proc);
 			api.retro_set_input_poll(cb_procs.retro_input_poll_proc);
 			api.retro_set_input_state(cb_procs.retro_input_state_proc);
-			for (uint port = 0; port < JoypadPortCount; port++)
+			for (uint port = 0; port < ControllerPortCount; port++)
 			{
-				api.retro_set_controller_port_device(port, (uint) LibretroApi.RETRO_DEVICE.JOYPAD);
+				var device = port < JoypadPortCount ? LibretroApi.RETRO_DEVICE.JOYPAD : LibretroApi.RETRO_DEVICE.NONE;
+				api.retro_set_controller_port_device(port, (uint) device);
 			}
 
 			// this stuff can only happen after the game is loaded

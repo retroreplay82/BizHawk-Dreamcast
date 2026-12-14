@@ -1,8 +1,8 @@
 # BizHawk Dreamcast
 
-**This BizHawk fork adds Sega Dreamcast support through the bundled Flycast core.** Build 003 adds a Flycast settings dialog and turns threaded rendering off by default. The Windows x64 ZIP includes Flycast. No Sega Dreamcast BIOS files are included.
+**This BizHawk fork adds Sega Dreamcast support through the bundled Flycast core.** Build 004 connects a virtual memory card (VMU) for Player 1 so games can save progress. Threaded rendering is off by default. No Sega Dreamcast BIOS files are included.
 
-[Download Build 003 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/download/build-003/BizHawk-Dreamcast-Build-003-windows-x64.zip) · [Release notes and source](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/tag/build-003) · [Setup guide](README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+[Download Build 004 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/download/build-004/BizHawk-Dreamcast-Build-004-windows-x64.zip) · [Release notes and source](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/tag/build-004) · [Setup guide](README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
 
 ![Sonic Adventure 2 gameplay in BizHawk Dreamcast](docs/dreamcast-preview.webp)
 

@@ -23,6 +23,8 @@ namespace BizHawk.Emulation.Cores.Libretro
 		protected override bool AllowsVariableStateSize => true;
 
 		protected override int JoypadPortCount => 2;
+		// Flycast initializes expansion devices only after all four controller ports have been assigned.
+		protected override int ControllerPortCount => _syncSettings.EnableVmu ? 4 : JoypadPortCount;
 		protected override bool ReadHardwareFrames => true;
 		protected override bool UnloadLibraryOnDispose => true;
 
@@ -93,6 +95,11 @@ namespace BizHawk.Emulation.Cores.Libretro
 			[DefaultValue(true)]
 			public bool EnableDsp { get; set; } = true;
 
+			[DisplayName("Virtual memory cards (VMUs)")]
+			[Description("Connect virtual memory cards for in-game saves. Changing this setting requires a reboot.")]
+			[DefaultValue(true)]
+			public bool EnableVmu { get; set; } = true;
+
 			[DisplayName("Threaded rendering")]
 			[Description("Run rendering on a separate thread. Changing this setting requires a reboot.")]
 			[DefaultValue(false)]
@@ -114,6 +121,7 @@ namespace BizHawk.Emulation.Cores.Libretro
 				},
 				["reicast_hle_bios"] = Option(ForceHleBios),
 				["reicast_enable_dsp"] = Option(EnableDsp),
+				["reicast_device_port1_slot1"] = EnableVmu ? "VMU" : "None",
 				["reicast_threaded_rendering"] = Option(ThreadedRendering),
 				["reicast_vblank_pacing"] = Option(VblankPacing),
 			};

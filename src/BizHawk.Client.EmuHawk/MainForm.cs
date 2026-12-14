@@ -2330,11 +2330,16 @@ namespace BizHawk.Client.EmuHawk
 				if (!string.IsNullOrWhiteSpace(MovieSession.QueuedSyncSettings))
 				{
 					e.Settings = ConfigService.LoadWithType(MovieSession.QueuedSyncSettings);
+					if (e.Core == typeof(Flycast) && e.Settings is Flycast.SyncSettings flycastSettings
+						&& Newtonsoft.Json.Linq.JObject.Parse(MovieSession.QueuedSyncSettings)["o"]?[nameof(Flycast.SyncSettings.EnableVmu)] is null)
+					{
+						flycastSettings.EnableVmu = false;
+					}
 				}
 				else if (e.Core == typeof(Flycast))
 				{
 					// Build 002 and earlier used threaded rendering and stored no Flycast sync settings.
-					e.Settings = new Flycast.SyncSettings { ThreadedRendering = true };
+					e.Settings = new Flycast.SyncSettings { ThreadedRendering = true, EnableVmu = false };
 				}
 				else
 				{
