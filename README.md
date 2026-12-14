@@ -1,12 +1,14 @@
 # BizHawk Dreamcast
 
-**Build 002 brings Sega Dreamcast support to BizHawk with Flycast already included.** Download the Windows x64 ZIP and open EmuHawk. No separate core download is required, and the ZIP contains no Sega Dreamcast BIOS files. The implementation is on the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast).
+**This BizHawk fork adds Sega Dreamcast support through the bundled Flycast core.** Build 003 adds a Flycast settings dialog and turns threaded rendering off by default. Download the Windows x64 ZIP and open EmuHawk. No separate core download is required, and the ZIP contains no Sega Dreamcast BIOS files. The implementation is on the [Dreamcast branch](https://github.com/retroreplay82/BizHawk-Dreamcast/tree/dreamcast).
 
-[Download Build 002 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/download/build-002/BizHawk-Dreamcast-Build-002-windows-x64.zip) · [Release notes and Flycast source](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/tag/build-002) · [Setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
+[Download Build 003 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/download/build-003/BizHawk-Dreamcast-Build-003-windows-x64.zip) · [Release notes and source](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/tag/build-003) · [Setup README](https://github.com/retroreplay82/BizHawk-Dreamcast/blob/dreamcast/README-Dreamcast.md) · [Retro Replay project hub](https://retro-replay.com/emulation/frontends/bizhawk-dreamcast/) · [Launch announcement](https://retro-replay.com/bizhawk-dreamcast-flycast-longplays/)
 
 ![Sonic Adventure 2 gameplay in BizHawk Dreamcast](https://raw.githubusercontent.com/retroreplay82/BizHawk-Dreamcast/dreamcast/docs/dreamcast-preview.webp)
 
 Disc loading, analog controls, save states, and input movie recording and replay have been tested. Long-run replay and TAStudio still need testing.
+
+Thanks to **KAGE-008** for beta testing and reporting bugs, including Daytona USA replay desync and the missing Flycast settings.
 
 ## Help carry the Dreamcast port forward
 
