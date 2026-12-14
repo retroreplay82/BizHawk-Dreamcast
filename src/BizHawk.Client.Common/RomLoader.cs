@@ -976,15 +976,15 @@ namespace BizHawk.Client.Common
 
 					switch (ext)
 					{
-					case ".gdi":
-						game = new GameInfo
-						{
-							Name = Path.GetFileNameWithoutExtension(file.Name),
-							System = VSystemID.Raw.Dreamcast,
-							Hash = SHA1Checksum.ComputeDigestHex(file.ReadAllBytes()),
-						};
-						nextEmulator = OpenDreamcastDisc(nextComm, path, forcedCoreName);
-						break;
+						case ".gdi":
+							game = new GameInfo
+							{
+								Name = Path.GetFileNameWithoutExtension(file.Name),
+								System = VSystemID.Raw.Dreamcast,
+								Hash = SHA1Checksum.ComputeDigestHex(file.ReadAllBytes()),
+							};
+							nextEmulator = OpenDreamcastDisc(nextComm, path, forcedCoreName);
+							break;
 						case ".m3u":
 							LoadM3U(path, nextComm, file, forcedCoreName, out nextEmulator, out game);
 							break;
