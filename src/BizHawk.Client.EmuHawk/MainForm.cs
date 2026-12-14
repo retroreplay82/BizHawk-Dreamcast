@@ -32,6 +32,7 @@ using BizHawk.Emulation.Cores.Computers.Commodore64;
 using BizHawk.Emulation.Cores.Computers.DOS;
 using BizHawk.Emulation.Cores.Consoles.Nintendo.QuickNES;
 using BizHawk.Emulation.Cores.Consoles.SNK;
+using BizHawk.Emulation.Cores.Libretro;
 using BizHawk.Emulation.Cores.Nintendo.GBA;
 using BizHawk.Emulation.Cores.Nintendo.NES;
 using BizHawk.Emulation.Cores.Nintendo.SNES;
@@ -2329,6 +2330,11 @@ namespace BizHawk.Client.EmuHawk
 				if (!string.IsNullOrWhiteSpace(MovieSession.QueuedSyncSettings))
 				{
 					e.Settings = ConfigService.LoadWithType(MovieSession.QueuedSyncSettings);
+				}
+				else if (e.Core == typeof(Flycast))
+				{
+					// Build 002 and earlier used threaded rendering and stored no Flycast sync settings.
+					e.Settings = new Flycast.SyncSettings { ThreadedRendering = true };
 				}
 				else
 				{

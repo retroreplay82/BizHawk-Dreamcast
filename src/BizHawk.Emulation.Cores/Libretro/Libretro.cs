@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -30,6 +31,16 @@ namespace BizHawk.Emulation.Cores.Libretro
 		private readonly DynamicLibraryImportResolver _coreLibrary;
 		private readonly BridgeGuard guard;
 		private readonly IntPtr cbHandler;
+		private readonly Dictionary<string, RetroData> _coreOptionValues;
+		private readonly RetroEnvironment _bridgeEnvironment;
+		private readonly RetroEnvironment _coreEnvironment;
+
+		[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+		[return: MarshalAs(UnmanagedType.I1)]
+		private delegate bool RetroEnvironment(uint command, IntPtr data);
+
+		// RETRO_ENVIRONMENT_GET_VARIABLE receives two pointers: the option key and its value.
+		private const uint GetVariable = 15;
 
 		private class BridgeGuard(IntPtr parentHandler) : IMonitor
 		{
@@ -101,6 +112,21 @@ namespace BizHawk.Emulation.Cores.Libretro
 			string libretroSaveRAMDir,
 			string corePath,
 			bool analysis)
+			: this(comm, libretroSystemDir, libretroSaveRAMDir, corePath, analysis, coreOptions: null) {}
+
+		protected LibretroHost(CoreComm comm, string corePath, IReadOnlyDictionary<string, string> coreOptions)
+			: this(comm,
+				comm.CoreFileProvider.GetRetroSystemPath(corePath),
+				comm.CoreFileProvider.GetRetroSaveRAMDirectory(corePath),
+				corePath, analysis: false, coreOptions) {}
+
+		private LibretroHost(
+			CoreComm comm,
+			string libretroSystemDir,
+			string libretroSaveRAMDir,
+			string corePath,
+			bool analysis,
+			IReadOnlyDictionary<string, string> coreOptions)
 		{
 			try
 			{
@@ -149,7 +175,19 @@ namespace BizHawk.Emulation.Cores.Libretro
 				}
 				else
 				{
-					api.retro_set_environment(cb_procs.retro_environment_proc);
+					var environmentProc = cb_procs.retro_environment_proc;
+					if (coreOptions is not null)
+					{
+						_coreOptionValues = new(coreOptions.Count, StringComparer.Ordinal);
+						foreach (var (key, value) in coreOptions)
+							_coreOptionValues.Add(key, new RetroData(RetroString(value)));
+
+						_bridgeEnvironment = Marshal.GetDelegateForFunctionPointer<RetroEnvironment>(environmentProc);
+						_coreEnvironment = EnvironmentWithCoreOptions;
+						environmentProc = Marshal.GetFunctionPointerForDelegate(_coreEnvironment);
+					}
+
+					api.retro_set_environment(environmentProc);
 					Description = CalculateDescription();
 				}
 
@@ -164,6 +202,18 @@ namespace BizHawk.Emulation.Cores.Libretro
 				Dispose();
 				throw;
 			}
+		}
+
+		private bool EnvironmentWithCoreOptions(uint command, IntPtr data)
+		{
+			var handled = _bridgeEnvironment(command, data);
+			if (command != GetVariable || data == IntPtr.Zero) return handled;
+
+			var key = Mershul.PtrToStringUtf8(Marshal.ReadIntPtr(data));
+			if (key is null || !_coreOptionValues.TryGetValue(key, out var value)) return handled;
+
+			Marshal.WriteIntPtr(data, IntPtr.Size, value.PinnedData);
+			return true;
 		}
 
 		private class RetroData(object o, long len = 0) : IDisposable

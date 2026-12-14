@@ -148,6 +148,12 @@ namespace BizHawk.Emulation.Cores.Libretro
 
 			bridge.LibretroBridge_DestroyCallbackHandler(cbHandler);
 			_coreLibrary?.Dispose();
+			if (_coreOptionValues is not null)
+			{
+				foreach (var value in _coreOptionValues.Values) value.Dispose();
+				_coreOptionValues.Clear();
+			}
+			GC.KeepAlive(_coreEnvironment);
 
 			_blipL?.Dispose();
 			_blipL = null;

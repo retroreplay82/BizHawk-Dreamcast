@@ -393,7 +393,11 @@ namespace BizHawk.Client.Common
 				throw new NoAvailableCoreException(VSystemID.Raw.Dreamcast);
 			}
 
-			return Flycast.OpenDisc(comm, _config.PathEntries.AbsolutePathForType(VSystemID.Raw.Libretro, "Cores"), path);
+			return Flycast.OpenDisc(
+				comm,
+				_config.PathEntries.AbsolutePathForType(VSystemID.Raw.Libretro, "Cores"),
+				path,
+				GetCoreSyncSettings<Flycast, Flycast.SyncSettings>());
 		}
 
 		public static bool IsPathLoadedCore(string systemId, string coreName)

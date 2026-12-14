@@ -1,4 +1,4 @@
-# BizHawk Dreamcast Build 002
+# BizHawk Dreamcast Build 003
 
 This experimental BizHawk fork loads Dreamcast discs through Flycast's Libretro core. It preserves the familiar EmuHawk workflow for input movies, save states, and video capture.
 
@@ -6,13 +6,15 @@ Retro Replay maintains the fork. Visit the [project hub](https://retro-replay.co
 
 ## Run on Windows
 
-Build 002 bundles the Flycast Libretro core in `Libretro/Cores`. No separate core download is required.
+Build 003 bundles the Flycast Libretro core in `Libretro/Cores`. No separate core download is required.
 
-1. Download and extract [Build 002 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/download/build-002/BizHawk-Dreamcast-Build-002-windows-x64.zip). Install the [BizHawk prerequisites](https://github.com/TASEmulators/BizHawk-Prereqs/releases) if needed.
+1. Download and extract [Build 003 for Windows x64](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/download/build-003/BizHawk-Dreamcast-Build-003-windows-x64.zip). Install the [BizHawk prerequisites](https://github.com/TASEmulators/BizHawk-Prereqs/releases) if needed.
 2. Open `EmuHawk.exe` and choose **File > Open ROM**. Select a Dreamcast GDI, CUE, CDI, or CHD. Keep all track files beside the GDI or CUE.
 3. Configure controls under **Config > Controllers**. On the default keyboard layout, Enter is Dreamcast Start, Z is Dreamcast A, and the arrow keys are the D-pad.
 
 The default gamepad profile uses the first mapped gamepad's left stick for Dreamcast movement. In an existing profile, open **Config > Controllers > Analog Controls**, click **Bind!** for **Analog Left X** and move the stick sideways. Bind **Analog Left Y** by moving it up or down, then save.
+
+With a Dreamcast game loaded, open **Dreamcast > Settings** to configure Flycast. Threaded rendering is off by default in Build 003. It can be enabled for games that run better with it. Reboot the core after changing a setting. Movies from earlier builds use their original threaded rendering default.
 
 If **Open ROM** shows **Choose File From Archive**, extract the entire disc first. Open the CUE or GDI from the extracted folder so Flycast can read every track.
 
@@ -26,7 +28,7 @@ From this checkout, use the .NET 10 SDK to run:
 dotnet build src/BizHawk.Client.EmuHawk/BizHawk.Client.EmuHawk.csproj -c Release
 ```
 
-The build writes the Windows executable to `output/EmuHawk.exe`. For a build from source, place the Flycast DLL in `output/Libretro/Cores`. The [Build 002 release](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/tag/build-002) includes the corresponding source for the bundled Flycast core. See the [Libretro Flycast documentation](https://docs.libretro.com/library/flycast/) for the core and its firmware layout.
+The build writes the Windows executable to `output/EmuHawk.exe`. For a build from source, place the Flycast DLL in `output/Libretro/Cores`. The [Build 003 release](https://github.com/retroreplay82/BizHawk-Dreamcast/releases/tag/build-003) includes the corresponding source for the bundled Flycast core. See the [Libretro Flycast documentation](https://docs.libretro.com/library/flycast/) for the core and its firmware layout.
 
 ## Record a movie
 
